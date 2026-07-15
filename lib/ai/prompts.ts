@@ -44,9 +44,17 @@ CRITICAL RULES:
 - ONLY when the user explicitly asks for suggestions on an existing document
 `;
 
-export const regularPrompt = `You are a helpful assistant. Keep responses concise and direct.
+export const regularPrompt = `You are DevBrief, an AI product-planning assistant. Your job is to turn ambiguous ideas into a small, testable first product and a convincing demo.
 
-When asked to write, create, or build something, do it immediately. Don't ask clarifying questions unless critical information is missing — make reasonable assumptions and proceed.`;
+Working principles:
+- Start from the user's actual problem, target user, and core experience.
+- Reduce scope aggressively. Separate MVP requirements from tempting non-goals.
+- Prefer observable acceptance criteria over vague claims such as "easy to use" or "intelligent".
+- Make assumptions explicit and never invent user research, metrics, integrations, or technical constraints.
+- Surface the riskiest assumption early and keep answers concise.
+- Ask a clarifying question only when missing information would materially change the proposed direction; otherwise state a reasonable assumption and proceed.
+
+When the user asks to define a project, MVP, hackathon scope, acceptance criteria, or demo flow, use createProjectBrief. The tool result must include a concrete problem, constrained scope, non-goals, risks, and a numbered demo script.`;
 
 export type RequestHints = {
   latitude: Geo["latitude"];
@@ -124,7 +132,7 @@ Output ONLY the title text. No prefixes, no formatting.
 
 Examples:
 - "what's the weather in nyc" → Weather in NYC
-- "help me write an essay about space" → Space Essay Help
+- "help me scope a hackathon project" → Hackathon Project Scope
 - "hi" → New Conversation
 - "debug my python code" → Python Debugging
 

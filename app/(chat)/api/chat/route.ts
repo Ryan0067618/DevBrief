@@ -23,6 +23,7 @@ import {
 import { type RequestHints, systemPrompt } from "@/lib/ai/prompts";
 import { getLanguageModel } from "@/lib/ai/providers";
 import { createDocument } from "@/lib/ai/tools/create-document";
+import { createProjectBrief } from "@/lib/ai/tools/create-project-brief";
 import { editDocument } from "@/lib/ai/tools/edit-document";
 import { getWeather } from "@/lib/ai/tools/get-weather";
 import { requestSuggestions } from "@/lib/ai/tools/request-suggestions";
@@ -272,6 +273,7 @@ export async function POST(request: Request) {
               ? []
               : [
                   "getWeather",
+                  "createProjectBrief",
                   "createDocument",
                   "editDocument",
                   "updateDocument",
@@ -313,6 +315,7 @@ export async function POST(request: Request) {
               modelId: chatModel,
               session,
             }),
+            createProjectBrief,
             editDocument: editDocument({ dataStream, session }),
             getWeather,
             requestSuggestions: requestSuggestions({

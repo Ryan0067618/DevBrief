@@ -20,6 +20,7 @@ import { SparklesIcon } from "./icons";
 import { MessageActions } from "./message-actions";
 import { MessageReasoning } from "./message-reasoning";
 import { PreviewAttachment } from "./preview-attachment";
+import { ProjectBriefCard } from "./project-brief-card";
 import { Weather } from "./weather";
 
 function WaitingText() {
@@ -275,6 +276,40 @@ const PurePreviewMessage = ({
           key={toolCallId}
           result={part.output}
         />
+      );
+    }
+
+    if (type === "tool-createProjectBrief") {
+      const { state, toolCallId } = part;
+      const errorText = "errorText" in part ? part.errorText : undefined;
+
+      return (
+        <Tool
+          className="w-[min(100%,640px)]"
+          defaultOpen={true}
+          key={toolCallId}
+        >
+          <ToolHeader
+            state={state}
+            title="Structured Project Brief"
+            type="tool-createProjectBrief"
+          />
+          <ToolContent>
+            {(state === "input-available" || state === "input-streaming") && (
+              <ToolInput input={part.input} />
+            )}
+            {(state === "output-available" || state === "output-error") && (
+              <>
+                {state === "output-available" && (
+                  <ProjectBriefCard brief={part.output} />
+                )}
+                {state === "output-error" && (
+                  <ToolOutput errorText={errorText} output={undefined} />
+                )}
+              </>
+            )}
+          </ToolContent>
+        </Tool>
       );
     }
 
