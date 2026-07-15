@@ -6,6 +6,41 @@ const mockResponses: Record<string, string> = {
   weather: "The weather in San Francisco is sunny and 72°F.",
 };
 
+const E2E_BRIEF_TRIGGER = "[devbrief_e2e]";
+
+const mockProjectBriefInput = {
+  acceptanceCriteria: [
+    "A complete brief is visible after one request.",
+    "The same brief is visible after the page is refreshed.",
+  ],
+  assumptions: ["The team can access the application during the demo."],
+  coreExperience: "Turn one rough idea into a reviewable build plan.",
+  demoScript: [
+    {
+      action: "Submit an unstructured project idea.",
+      expectedOutcome: "A structured brief card appears.",
+    },
+    {
+      action: "Refresh the chat page.",
+      expectedOutcome: "The same brief card is restored from persistence.",
+    },
+  ],
+  mvpScope: ["Idea input", "Structured brief card", "Persistent history"],
+  nonGoals: ["Project management", "Multi-user editing"],
+  oneLiner: "A deterministic project brief used to verify the release path.",
+  openQuestions: ["Which export format should be the default?"],
+  problem: "Release tests need a deterministic structured tool result.",
+  risks: [
+    {
+      mitigation: "Keep a database-to-UI round-trip unit test as a fallback.",
+      risk: "The persisted tool output may not render after refresh.",
+      validation: "Generate a brief, refresh the page, and assert the card.",
+    },
+  ],
+  targetUsers: ["DevBrief maintainers"],
+  title: "Release-ready DevBrief",
+};
+
 const mockUsage = {
   inputTokens: { cacheRead: 0, cacheWrite: 0, noCache: 10, total: 10 },
   outputTokens: { reasoning: 0, text: 20, total: 20 },
@@ -28,6 +63,14 @@ function getResponseForPrompt(prompt: unknown): string {
   return mockResponses.default;
 }
 
+function shouldCreateProjectBrief(prompt: unknown): boolean {
+  const promptString = JSON.stringify(prompt).toLowerCase();
+  return (
+    promptString.includes(E2E_BRIEF_TRIGGER) &&
+    !promptString.includes('"type":"tool-result"')
+  );
+}
+
 const createMockModel = (): LanguageModel =>
   ({
     defaultObjectGenerationMode: "tool",
@@ -38,6 +81,30 @@ const createMockModel = (): LanguageModel =>
       warnings: [],
     }),
     doStream: ({ prompt }: { prompt: unknown }) => {
+      if (shouldCreateProjectBrief(prompt)) {
+        return {
+          stream: new ReadableStream({
+            start(controller) {
+              controller.enqueue({
+                input: JSON.stringify(mockProjectBriefInput),
+                toolCallId: "release-brief-tool-call",
+                toolName: "createProjectBrief",
+                type: "tool-call",
+              });
+              controller.enqueue({
+                finishReason: {
+                  raw: "tool-calls",
+                  unified: "tool-calls",
+                },
+                type: "finish",
+                usage: mockUsage,
+              });
+              controller.close();
+            },
+          }),
+        };
+      }
+
       const response = getResponseForPrompt(prompt);
       const words = response.split(" ");
 

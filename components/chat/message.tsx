@@ -88,6 +88,7 @@ const PurePreviewMessage = ({
   message,
   vote,
   isLoading,
+  sendMessage,
   setMessages: _setMessages,
   regenerate: _regenerate,
   isReadonly,
@@ -99,6 +100,7 @@ const PurePreviewMessage = ({
   message: ChatMessage;
   vote: Vote | undefined;
   isLoading: boolean;
+  sendMessage?: UseChatHelpers<ChatMessage>["sendMessage"];
   setMessages: UseChatHelpers<ChatMessage>["setMessages"];
   regenerate: UseChatHelpers<ChatMessage>["regenerate"];
   isReadonly: boolean;
@@ -110,6 +112,25 @@ const PurePreviewMessage = ({
   );
 
   useDataStream();
+
+  const handleBriefRevision = useCallback(
+    (kind: "revise" | "shrink", title: string) => {
+      if (!sendMessage) {
+        return;
+      }
+
+      const text =
+        kind === "shrink"
+          ? `基于上一份「${title}」Project Brief，将 MVP 压缩到最多 3 项，保留核心体验，更新非目标、验收标准和 Demo 脚本，并调用 createProjectBrief 生成新版本。`
+          : `基于上一份「${title}」Project Brief，结合其中的假设、未决问题和风险生成改进版，并调用 createProjectBrief 输出完整的新版本。`;
+
+      sendMessage({
+        parts: [{ text, type: "text" }],
+        role: "user",
+      });
+    },
+    [sendMessage]
+  );
 
   const isUser = message.role === "user";
   const isAssistant = message.role === "assistant";
@@ -301,7 +322,14 @@ const PurePreviewMessage = ({
             {(state === "output-available" || state === "output-error") && (
               <>
                 {state === "output-available" && (
-                  <ProjectBriefCard brief={part.output} />
+                  <ProjectBriefCard
+                    brief={part.output}
+                    onRequestRevision={
+                      isReadonly || isLoading || !sendMessage
+                        ? undefined
+                        : (kind) => handleBriefRevision(kind, part.output.title)
+                    }
+                  />
                 )}
                 {state === "output-error" && (
                   <ToolOutput errorText={errorText} output={undefined} />

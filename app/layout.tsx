@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { getSiteUrl } from "@/lib/site-url";
 
 import "./globals.css";
 import { SessionProvider } from "next-auth/react";
@@ -9,9 +10,7 @@ import { SessionProvider } from "next-auth/react";
 export const metadata: Metadata = {
   description:
     "An AI project-planning assistant for scoping MVPs and preparing demos.",
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"
-  ),
+  metadataBase: getSiteUrl(),
   title: "DevBrief | AI Project Planning Assistant",
 };
 

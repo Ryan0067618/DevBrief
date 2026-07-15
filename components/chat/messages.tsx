@@ -15,6 +15,7 @@ type MessagesProps = {
   status: UseChatHelpers<ChatMessage>["status"];
   votes: Vote[] | undefined;
   messages: ChatMessage[];
+  sendMessage: UseChatHelpers<ChatMessage>["sendMessage"];
   setMessages: UseChatHelpers<ChatMessage>["setMessages"];
   regenerate: UseChatHelpers<ChatMessage>["regenerate"];
   isReadonly: boolean;
@@ -30,6 +31,7 @@ function PureMessages({
   status,
   votes,
   messages,
+  sendMessage,
   setMessages,
   regenerate,
   isReadonly,
@@ -94,6 +96,7 @@ function PureMessages({
               requiresScrollPadding={
                 hasSentMessage && index === messages.length - 1
               }
+              sendMessage={sendMessage}
               setMessages={setMessages}
               vote={
                 votes

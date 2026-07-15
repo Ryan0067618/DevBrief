@@ -1,7 +1,21 @@
 {
   "name": "devbrief",
-  "version": "3.1.0",
+  "description": "An AI project-planning assistant that turns rough ideas into testable MVP briefs and demo plans.",
+  "version": "0.1.0",
   "private": true,
+  "license": "Apache-2.0",
+  "author": "Ryan",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ryan0067618/DevBrief.git"
+  },
+  "homepage": "https://github.com/Ryan0067618/DevBrief#readme",
+  "bugs": {
+    "url": "https://github.com/Ryan0067618/DevBrief/issues"
+  },
+  "engines": {
+    "node": ">=22 <25"
+  },
   "scripts": {
     "dev": "next dev --turbo",
     "build": "tsx lib/db/migrate && next build",
@@ -16,8 +30,11 @@
     "db:pull": "drizzle-kit pull",
     "db:check": "drizzle-kit check",
     "db:up": "drizzle-kit up",
-    "test": "export PLAYWRIGHT=True && pnpm exec playwright test",
-    "test:brief": "tsx --test lib/ai/project-brief.test.ts"
+    "test": "playwright test",
+    "test:brief": "tsx --test lib/ai/project-brief.test.ts",
+    "test:unit": "tsx --test lib/ai/project-brief.test.ts lib/ai/project-brief-tool.test.ts lib/site-url.test.ts",
+    "typecheck": "tsc --noEmit",
+    "verify": "pnpm check && pnpm test:unit && pnpm typecheck"
   },
   "dependencies": {
     "@ai-sdk/otel": "^1.0.15",
